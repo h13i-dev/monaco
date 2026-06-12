@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monaco Diff Editor</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #1e1e1e;
+            color: #d4d4d4;
+        }
+
+        .header {
+            background-color: #2d2d30;
+            padding: 10px 20px;
+            border-bottom: 1px solid #3e3e42;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 18px;
+            color: #cccccc;
+            flex-shrink: 0;
+        }
+
+        .container {
+            display: flex;
+            height: calc(100vh - 70px);
+        }
+
+        /* レスポンシブデザイン */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+                padding: 8px 15px;
+            }
+
+            .container {
+                height: calc(100vh - 100px);
+            }
+
+            #diffEditor .monaco-diff-editor {
+                /* 小さい画面では自動的にインライン表示になるようにする */
+                --monaco-diff-side-by-side: false;
+            }
+
+            .controls button {
+                font-size: 12px;
+                padding: 4px 8px;
+            }
+
+            .diff-navigation span {
+                font-size: 11px;
+                min-width: 35px;
+            }
+
+            .header h1 {
+                font-size: 16px;
+            }
+        }
+
+        #diffEditor {
+            width: 100%;
+            height: 100%;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .controls button {
+            background-color: #0e639c;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 2px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .controls button:hover {
+            background-color: #1177bb;
+        }
+
+        .controls select {
+            background-color: #3c3c3c;
+            color: #cccccc;
+            border: 1px solid #3e3e42;
+            padding: 4px 8px;
+            border-radius: 2px;
+        }
+
+        .controls label {
+            color: #cccccc;
+            font-size: 13px;
+            margin-left: 15px;
+        }
+
+        .diff-navigation {
+            display: flex;
+            align-items: center;
+            gap: 0.5em;
+            margin-inline: 12px;
+        }
+
+        .diff-navigation button {
+            background-color: #0e639c;
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 2px;
+            cursor: pointer;
+            font-size: 16px;
+            min-width: 28px;
+        }
+
+        .diff-navigation button:hover {
+            background-color: #1177bb;
+        }
+
+        .diff-navigation button:disabled {
+            background-color: #555;
+            cursor: not-allowed;
+        }
+
+        .diff-navigation span {
+            color: #cccccc;
+            font-size: 12px;
+            text-align: center;
+        }
+
+        .collapse-toggle button {
+            background-color: #3c3c3c;
+            color: #cccccc;
+            border: 1px solid #3e3e42;
+            padding: 6px 12px;
+            border-radius: 2px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .collapse-toggle button:hover {
+            background-color: #4c4c4c;
+        }
+
+        .collapse-toggle button.active {
+            background-color: #0e639c;
+            color: white;
+        }
+
+        .whitespace-toggle button, .trim-toggle button {
+            background-color: #3c3c3c;
+            color: #cccccc;
+            border: 1px solid #3e3e42;
+            padding: 6px 12px;
+            border-radius: 2px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .whitespace-toggle button:hover, .trim-toggle button:hover {
+            background-color: #4c4c4c;
+        }
+
+        .whitespace-toggle button.active, .trim-toggle button.active {
+            background-color: #0e639c;
+            color: white;
+        }
+
+        .theme-toggle button {
+            background-color: #3c3c3c;
+            color: #cccccc;
+            border: 1px solid #3e3e42;
+            padding: 6px 12px;
+            border-radius: 2px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .theme-toggle button:hover {
+            background-color: #4c4c4c;
+        }
+
+        /* ライトモード用のスタイル */
+        body.light-mode {
+            background-color: #ffffff;
+            color: #333333;
+        }
+
+        body.light-mode .header {
+            background-color: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        body.light-mode .header h1 {
+            color: #333333;
+        }
+
+        body.light-mode .controls button {
+            background-color: #007bff;
+        }
+
+        body.light-mode .controls button:hover {
+            background-color: #0056b3;
+        }
+
+        body.light-mode .diff-navigation span {
+            color: #333333;
+        }
+
+        body.light-mode .theme-toggle button {
+            background-color: #ffffff;
+            color: #333333;
+            border: 1px solid #dee2e6;
+        }
+
+        body.light-mode .theme-toggle button:hover {
+            background-color: #e9ecef;
+        }
+
+        body.light-mode .collapse-toggle button {
+            background-color: #ffffff;
+            color: #333333;
+            border: 1px solid #dee2e6;
+        }
+
+        body.light-mode .collapse-toggle button:hover {
+            background-color: #e9ecef;
+        }
+
+        body.light-mode .collapse-toggle button.active {
+            background-color: #007bff;
+            color: white;
+        }
+
+        body.light-mode .whitespace-toggle button, 
+        body.light-mode .trim-toggle button {
+            background-color: #ffffff;
+            color: #333333;
+            border: 1px solid #dee2e6;
+        }
+
+        body.light-mode .whitespace-toggle button:hover,
+        body.light-mode .trim-toggle button:hover {
+            background-color: #e9ecef;
+        }
+
+        body.light-mode .whitespace-toggle button.active,
+        body.light-mode .trim-toggle button.active {
+            background-color: #007bff;
+            color: white;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>テキスト差分表示ツール</h1>
+        <div class="controls">
+            <button onclick="loadSampleDiff()">サンプル差分を読み込む</button>
+            <button onclick="clearDiff()">クリア</button>
+            <div class="diff-navigation">
+                <button onclick="previousDiff()" id="prevDiffBtn" title="前の差分">↑</button>
+                <span id="diffCounter">-</span>
+                <button onclick="nextDiff()" id="nextDiffBtn" title="次の差分">↓</button>
+            </div>
+            <div class="collapse-toggle">
+                <button onclick="toggleUnchangedRegions()" id="collapseToggle" title="変更されていない領域を折り畳み">📁 折り畳み</button>
+            </div>
+            <div class="whitespace-toggle">
+                <button onclick="toggleWhitespace()" id="whitespaceToggle" title="半角スペース・タブを表示">👁️ 半角スペース</button>
+            </div>
+            <div class="trim-toggle">
+                <button onclick="toggleTrimWhitespace()" id="trimToggle" title="行頭・行末スペースを差分として扱う">✂️ 先頭末尾</button>
+            </div>
+            <div class="theme-toggle">
+                <button onclick="toggleTheme()" id="themeToggle">🌙 ダーク</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div id="diffEditor"></div>
+    </div>
+
+    <script src="https://unpkg.com/monaco-editor@0.45.0/min/vs/loader.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

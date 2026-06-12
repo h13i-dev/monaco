@@ -1,0 +1,59 @@
+// ユーザー管理システム v2.0
+import { v4 as uuidv4 } from 'uuid';
+
+function createUser(name, email, role = 'user') {
+    // バリデーションを強化
+    if (!name || name.trim().length === 0) {
+        throw new Error('名前は必須で、空文字は許可されません');
+    }
+    if (!email || !email.includes('@')) {
+        throw new Error('有効なメールアドレスを入力してください');
+    }
+    
+    return {
+        id: uuidv4(),  // UUIDを使用
+        name: name.trim(),
+        email: email.toLowerCase(),
+        role: role,
+        createdAt: new Date(),
+        updatedAt: new Date()
+    };
+}
+
+function updateUser(user, updates) {
+    const updatedUser = { ...user, ...updates, updatedAt: new Date() };
+    return updatedUser;
+}
+
+class UserManager {
+    constructor() {
+        this.users = new Map();  // Mapを使用してパフォーマンス向上
+        this.eventListeners = [];
+    }
+    
+    addUser(name, email, role) {
+        const user = createUser(name, email, role);
+        this.users.set(user.id, user);
+        this.emit('userAdded', user);
+        return user;
+    }
+    
+    findUser(id) {
+        return this.users.get(id);
+    }
+    
+    deleteUser(id) {
+        const user = this.users.get(id);
+        if (user) {
+            this.users.delete(id);
+            this.emit('userDeleted', user);
+            return true;
+        }
+        return false;
+    }
+}
+
+// 使用例
+const manager = new UserManager();
+const user = manager.addUser('田中太郎', 'tanaka@example.com', 'admin');
+console.log('管理者ユーザーが作成されました:', user);

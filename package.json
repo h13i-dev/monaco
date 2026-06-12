@@ -1,0 +1,12 @@
+{
+  "name": "monaco-diff-editor",
+  "version": "1.0.0",
+  "description": "Monaco Editor差分ツール実装",
+  "main": "index.html",
+  "scripts": {
+    "serve": "python3 -m http.server 8080"
+  },
+  "dependencies": {
+    "monaco-editor": "^0.45.0"
+  }
+}

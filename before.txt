@@ -1,0 +1,45 @@
+// ユーザー管理システム
+function createUser(name, email) {
+    if (!name || !email) {
+        throw new Error('名前とメールアドレスは必須です');
+    }   
+    
+    return {
+        id: Date.now(),
+        name: name,
+        email: email,
+        createdAt: new Date()
+    };
+}
+
+function updateUser(user, updates) {
+    return Object.assign(user, updates);
+}
+
+class UserManager {
+	constructor() {
+		this.users = [];
+	}
+    
+    addUser(name, email) {
+        const user = createUser(name, email);   
+        this.users.push(user);
+        return user;
+    }
+    
+    findUser(id) {
+        return this.users.find(u => u.id === id);
+    }
+    
+    deleteUser(id) {
+        const index = this.users.findIndex(u => u.id === id);
+        if (index > -1) {
+            this.users.splice(index, 1);
+        }
+    }
+}
+
+// 使用例
+const manager = new UserManager();
+const user = manager.addUser('田中太郎', 'tanaka@example.com');
+console.log('ユーザーが作成されました:', user);
